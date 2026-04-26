@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Happy Birthday, My Bucky 🌸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg-dark:       #0d0810;
+  --bg-mid:        #130d1a;
+  --bg-card:       #1c1224;
+  --rose:          #e8608a;
+  --rose-light:    #f4a0bc;
+  --rose-glow:     rgba(232,96,138,0.25);
+  --lavender:      #b57bee;
+  --lavender-glow: rgba(181,123,238,0.2);
+  --gold:          #f0c97a;
+  --text-primary:  #f5eaf0;
+  --text-muted:    #9b8fa8;
+  --text-dim:      #5a4f62;
+  --radius:        20px;
+  --radius-lg:     32px;
+}
+.day-mode {
+  --bg-dark:#fdf4f7; --bg-mid:#f8ecf2; --bg-card:#fff0f5;
+  --text-primary:#2a1a2e; --text-muted:#7a5a6e; --text-dim:#c0a0b0;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'DM Sans',sans-serif;
+  background:var(--bg-dark);color:var(--text-primary);-webkit-tap-highlight-color:transparent;user-select:none;}
+
+/* SCREENS */
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;opacity:0;pointer-events:none;
+  transition:opacity .7s ease,transform .7s ease;transform:translateY(20px);overflow:hidden;}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0);}
+.screen.exit{opacity:0;transform:translateY(-30px);}
+
+/* CANVAS */
+#particleCanvas{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* TOP BAR */
+#topBar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;
+  justify-content:flex-end;gap:10px;padding:16px 20px;opacity:0;transition:opacity .5s;}
+#topBar.visible{opacity:1;}
+.ctrl-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.12);color:var(--text-primary);font-size:16px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  backdrop-filter:blur(12px);transition:all .2s;}
+.ctrl-btn:hover{background:rgba(232,96,138,.3);border-color:var(--rose);}
+
+/* ── LANDING ── */
+#landing{background:radial-gradient(ellipse at 50% 30%,#2a0d3a 0%,var(--bg-dark) 70%);z-index:10;}
+.landing-inner{position:relative;z-index:2;display:flex;flex-direction:column;
+  align-items:center;text-align:center;padding:20px 28px 28px;width:100%;}
+.landing-eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--rose-light);opacity:.7;margin-bottom:16px;animation:fadeUp 1s .3s both;}
+.landing-title{font-family:'Cormorant Garamond',serif;font-size:clamp(50px,13vw,84px);
+  font-weight:300;line-height:1;color:var(--text-primary);letter-spacing:-1px;
+  margin-bottom:4px;animation:fadeUp 1s .5s both;}
+.landing-title em{font-style:italic;
+  background:linear-gradient(135deg,var(--rose),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.landing-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;
+  color:var(--rose-light);opacity:.8;margin-bottom:24px;animation:fadeUp 1s .7s both;}
+
+/* COUNTERS */
+.counters-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:28px;animation:fadeUp 1s .85s both;width:100%;max-width:400px;}
+.counter-card{flex:1;min-width:108px;max-width:136px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(232,96,138,.2);border-radius:18px;padding:12px 8px 10px;
+  backdrop-filter:blur(10px);text-align:center;}
+.counter-number{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;
+  background:linear-gradient(135deg,var(--rose),var(--lavender));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  line-height:1;margin-bottom:5px;}
+.counter-label{font-size:9px;letter-spacing:1.8px;text-transform:uppercase;
+  color:var(--text-muted);line-height:1.3;}
+
+.begin-btn{position:relative;overflow:hidden;padding:17px 50px;border-radius:100px;
+  background:linear-gradient(135deg,var(--rose),var(--lavender));border:none;color:#fff;
+  font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;letter-spacing:1px;
+  cursor:pointer;box-shadow:0 0 40px var(--rose-glow),0 0 80px rgba(181,123,238,.15);
+  animation:fadeUp 1s 1s both,pulse-glow 3s 2.2s infinite;transition:transform .2s,box-shadow .2s;}
+.begin-btn::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);opacity:0;transition:opacity .3s;}
+.begin-btn:hover{transform:scale(1.04);}
+.begin-btn:hover::before{opacity:1;}
+.begin-btn:active{transform:scale(.97);}
+
+/* rings */
+.ring{position:absolute;border-radius:50%;border:1px solid rgba(232,96,138,.08);
+  animation:expand 6s linear infinite;}
+.ring:nth-child(1){width:200px;height:200px;animation-delay:0s;}
+.ring:nth-child(2){width:400px;height:400px;animation-delay:2s;}
+.ring:nth-child(3){width:600px;height:600px;animation-delay:4s;}
+@keyframes expand{0%{transform:scale(.8);opacity:.5;}100%{transform:scale(1.5);opacity:0;}}
+
+/* ── MEMORIES ── */
+#memories{background:var(--bg-dark);z-index:5;flex-direction:column;
+  justify-content:flex-start;align-items:stretch;}
+.mem-header{padding:72px 28px 12px;text-align:center;flex-shrink:0;}
+.mem-header h2{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--text-primary);}
+.mem-header h2 em{font-style:italic;color:var(--rose-light);}
+.mem-header p{font-size:12px;color:var(--text-muted);margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+
+.mem-track{display:flex;gap:18px;padding:14px 28px 28px;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  flex:1;align-items:center;scrollbar-width:none;}
+.mem-track::-webkit-scrollbar{display:none;}
+
+.mem-card{flex:0 0 285px;height:415px;border-radius:var(--radius-lg);background:var(--bg-card);
+  border:1px solid rgba(255,255,255,.06);scroll-snap-align:center;position:relative;
+  overflow:hidden;display:flex;flex-direction:column;transition:transform .4s,box-shadow .4s;cursor:pointer;}
+.mem-card:hover{transform:translateY(-6px);
+  box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px var(--rose-glow);}
+.mem-img{width:100%;height:225px;object-fit:cover;display:block;transition:transform .4s;flex-shrink:0;}
+.mem-card:hover .mem-img{transform:scale(1.04);}
+.mem-img-placeholder{width:100%;height:225px;background:linear-gradient(135deg,#1e1228,#2a1535);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--text-dim);font-size:12px;gap:8px;flex-shrink:0;}
+.mem-content{padding:16px 18px 16px;flex:1;display:flex;flex-direction:column;justify-content:space-between;}
+.mem-content h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;
+  color:var(--text-primary);line-height:1.2;margin-bottom:6px;}
+.mem-content p{font-size:13px;color:var(--text-muted);line-height:1.6;flex:1;}
+.mem-heart{display:flex;justify-content:flex-end;margin-top:8px;font-size:18px;
+  color:var(--rose);opacity:.6;transition:opacity .2s,transform .2s;}
+.mem-card:hover .mem-heart{opacity:1;transform:scale(1.2);}
+
+.mem-dots{display:flex;gap:5px;justify-content:center;padding-bottom:12px;
+  flex-shrink:0;flex-wrap:wrap;max-width:260px;margin:0 auto;}
+.mem-dot{width:6px;height:6px;border-radius:50%;background:var(--text-dim);transition:all .3s;}
+.mem-dot.active{width:18px;border-radius:3px;background:var(--rose);}
+
+.nav-forward{flex-shrink:0;margin:0 auto 20px;padding:13px 36px;border-radius:100px;
+  border:1px solid rgba(232,96,138,.4);background:transparent;color:var(--rose-light);
+  font-family:'Cormorant Garamond',serif;font-size:17px;cursor:pointer;letter-spacing:1px;transition:all .3s;}
+.nav-forward:hover{background:var(--rose-glow);border-color:var(--rose);box-shadow:0 0 20px var(--rose-glow);}
+
+/* ── GAME ── */
+#game{background:radial-gradient(ellipse at 50% 60%,#1e0d28 0%,var(--bg-dark) 70%);
+  z-index:5;flex-direction:column;gap:0;padding:0 14px;overflow-y:auto;}
+.game-title{font-family:'Cormorant Garamond',serif;font-size:33px;font-weight:300;
+  text-align:center;margin-bottom:5px;margin-top:68px;color:var(--text-primary);}
+.game-title em{font-style:italic;color:var(--gold);}
+.game-subtitle{font-size:12px;color:var(--text-muted);text-align:center;margin-bottom:16px;letter-spacing:.5px;}
+
+/* CAKE — big */
+.cake-stage{position:relative;width:330px;margin:0 auto;display:flex;flex-direction:column;align-items:center;}
+.candles-row{display:flex;gap:8px;margin-bottom:2px;position:relative;z-index:2;}
+.candle{display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s;}
+.candle:active{transform:scale(.95);}
+.candle-body{width:12px;height:38px;border-radius:4px;
+  background:linear-gradient(180deg,#f4a0bc,#e8608a);box-shadow:0 2px 8px rgba(232,96,138,.3);}
+.flame{width:16px;height:25px;margin-bottom:1px;position:relative;}
+.flame-inner{position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:11px;height:20px;
+  background:radial-gradient(ellipse at bottom,#fff8e1,#ffb74d 40%,#e8600a);
+  border-radius:50% 50% 30% 30%;animation:flicker .3s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 6px #ffb74d) drop-shadow(0 0 14px rgba(255,160,0,.5));}
+.candle.blown .flame-inner{display:none;}
+.smoke{display:none;position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
+  width:3px;height:18px;background:linear-gradient(to top,rgba(200,200,200,.5),transparent);
+  border-radius:2px;animation:smoke-rise 1s ease-out forwards;}
+.candle.blown .smoke{display:block;}
+@keyframes flicker{
+  0%{transform:translateX(-50%) scaleX(1) scaleY(1) rotate(-2deg);}
+  100%{transform:translateX(-50%) scaleX(.88) scaleY(1.08) rotate(2deg);}
+}
+@keyframes smoke-rise{
+  0%{opacity:.7;transform:translateX(-50%) translateY(0);}
+  100%{opacity:0;transform:translateX(-50%) translateY(-30px);}
+}
+.cake-body{width:310px;background:linear-gradient(180deg,#3a1e45,#2a1535);
+  border-radius:14px 14px 20px 20px;border:1px solid rgba(232,96,138,.2);
+  padding:14px 0 12px;text-align:center;position:relative;z-index:1;
+  box-shadow:0 10px 40px rgba(0,0,0,.5),0 0 30px rgba(232,96,138,.1);}
+.cake-frosting{width:100%;height:12px;margin-bottom:10px;
+  background:repeating-linear-gradient(90deg,
+    rgba(244,160,188,.45) 0px,rgba(244,160,188,.45) 16px,
+    transparent 16px,transparent 26px);}
+.cake-tier{height:50px;margin:0 14px 10px;
+  background:linear-gradient(135deg,rgba(232,96,138,.18),rgba(181,123,238,.12));
+  border-radius:10px;border:1px solid rgba(232,96,138,.12);
+  display:flex;align-items:center;justify-content:center;font-size:20px;gap:12px;}
+.cake-tier:last-child{margin-bottom:0;}
+
+.blow-tip{font-size:12px;color:var(--text-muted);text-align:center;margin-top:12px;
+  animation:pulse-opacity 2s ease-in-out infinite;}
+@keyframes pulse-opacity{0%,100%{opacity:.5;}50%{opacity:1;}}
+.candles-left{margin-top:8px;font-size:13px;color:var(--rose-light);text-align:center;letter-spacing:.5px;}
+.blow-btn{margin-top:14px;margin-bottom:26px;padding:13px 32px;border-radius:100px;
+  background:linear-gradient(135deg,var(--lavender),var(--rose));border:none;color:#fff;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;
+  box-shadow:0 0 30px var(--lavender-glow);transition:transform .2s,box-shadow .2s;}
+.blow-btn:hover{transform:scale(1.04);box-shadow:0 0 50px var(--lavender-glow);}
+.blow-btn:active{transform:scale(.97);}
+
+/* ── FINALE ── */
+#finale{background:radial-gradient(ellipse at 50% 40%,#230e30 0%,var(--bg-dark) 65%);
+  z-index:5;flex-direction:column;padding:55px 28px 36px;text-align:center;gap:0;overflow-y:auto;}
+.finale-tag{font-size:11px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--rose);opacity:.8;margin-bottom:16px;}
+.finale-heading{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,9vw,58px);
+  font-weight:300;line-height:1.15;color:var(--text-primary);margin-bottom:6px;}
+.finale-heading em{font-style:italic;
+  background:linear-gradient(135deg,var(--rose),var(--lavender),var(--gold));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.finale-msg{font-size:15px;line-height:1.8;color:var(--text-muted);max-width:340px;margin:12px auto 22px;}
+.video-wrap{width:100%;max-width:330px;height:180px;border-radius:var(--radius);
+  background:var(--bg-card);border:1px solid rgba(255,255,255,.06);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  margin:0 auto 22px;cursor:pointer;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;}
+.video-wrap:hover{transform:scale(1.02);box-shadow:0 0 40px var(--rose-glow);}
+.video-wrap::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(232,96,138,.1) 0%,transparent 70%);}
+.play-icon{width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(135deg,var(--rose),var(--lavender));
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:0 0 30px var(--rose-glow);position:relative;z-index:1;}
+.video-label{font-size:13px;color:var(--text-muted);letter-spacing:.5px;position:relative;z-index:1;}
+.replay-btn{padding:13px 34px;border-radius:100px;border:1px solid rgba(232,96,138,.3);
+  background:transparent;color:var(--rose-light);font-family:'Cormorant Garamond',serif;
+  font-size:17px;cursor:pointer;letter-spacing:1px;transition:all .3s;margin-bottom:16px;}
+.replay-btn:hover{background:var(--rose-glow);border-color:var(--rose);}
+
+#confettiCanvas{position:fixed;inset:0;pointer-events:none;z-index:200;}
+
+/* SHARED ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse-glow{
+  0%,100%{box-shadow:0 0 40px var(--rose-glow),0 0 80px rgba(181,123,238,.1);}
+  50%{box-shadow:0 0 60px rgba(232,96,138,.4),0 0 120px rgba(181,123,238,.25);}
+}
+
+/* RESPONSIVE */
+@media(max-width:380px){
+  .mem-card{flex:0 0 255px;height:385px;}.mem-img{height:195px;}
+  .cake-body{width:280px;}.candles-row{gap:5px;}.candle-body{width:10px;height:32px;}
+}
+@media(max-height:700px){
+  .game-title{margin-top:56px;font-size:27px;}.cake-tier{height:42px;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<div id="topBar">
+  <button class="ctrl-btn" id="muteBtn" title="Toggle music">🔇</button>
+  <button class="ctrl-btn" id="themeBtn" title="Toggle theme">🌙</button>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — LANDING
+═══════════════════════════════════════════ -->
+<section class="screen active" id="landing">
+  <div class="ring" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="ring" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="ring" style="top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+
+  <div class="landing-inner">
+    <p class="landing-eyebrow">✦ A little something just for you ✦</p>
+    <!-- ====== REPLACE NAME HERE ====== -->
+    <h1 class="landing-title">My <em>Bucky</em></h1>
+    <p class="landing-sub">wishing you the most beautiful day</p>
+
+    <!-- 3 LIVE COUNTERS -->
+    <div class="counters-row">
+      <!-- Counter 1: days since 27 Apr 2003 (Bucky's birthday) -->
+      <div class="counter-card">
+        <div class="counter-number" id="cntAge">–</div>
+        <div class="counter-label">Bucky's Age in days</div>
+      </div>
+      <!-- Counter 2: days since 25 Oct 2022 (relationship start) -->
+      <div class="counter-card">
+        <div class="counter-number" id="cntTogether">–</div>
+        <div class="counter-label">Days Together</div>
+      </div>
+      <!-- Counter 3: countdown to 25 Oct 2076 (2022 + 54 years) -->
+      <div class="counter-card">
+        <div class="counter-number" id="cntLeft">–</div>
+        <div class="counter-label">Days Still to Be Together</div>
+      </div>
+    </div>
+
+    <button class="begin-btn" onclick="goTo('memories')">Tap to Begin ✦</button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — MEMORIES
+     IMPORTANT: All image files must be in the
+     SAME FOLDER as this HTML file.
+     Image filenames are exactly as they appear
+     on your computer (with spaces).
+═══════════════════════════════════════════ -->
+<section class="screen" id="memories">
+  <div class="mem-header">
+    <h2>Our <em>Story</em></h2>
+    <p>Swipe through our moments ›</p>
+  </div>
+
+  <div class="mem-track" id="memTrack">
+
+    <!-- 1. first meet -->
+    <div class="mem-card">
+      <img class="mem-img" src="first meet.jpeg" alt="First Meet"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 first meet.jpg</div>
+      <div class="mem-content">
+        <div><h3>First Meet</h3>
+          <p>The day I first saw you in person — my heart knew immediately. The butterflies were real and never left.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 2. love -->
+    <div class="mem-card">
+      <img class="mem-img" src="love.jpeg" alt="Love"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 love.jpg</div>
+      <div class="mem-content">
+        <div><h3>Just Love</h3>
+          <p>No explanation needed. Just you, me, and a feeling that fills every room you walk into.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 3. bloom -->
+    <div class="mem-card">
+      <img class="mem-img" src="bloom.jpeg" alt="Bloom"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 bloom.jpg</div>
+      <div class="mem-content">
+        <div><h3>In Full Bloom</h3>
+          <p>You bloom wherever you go — and you make everything around you bloom too.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 4. chill vibes -->
+    <div class="mem-card">
+      <img class="mem-img" src="chill vibes.jpeg" alt="Chill Vibes"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 chill vibes.jpg</div>
+      <div class="mem-content">
+        <div><h3>Chill Vibes</h3>
+          <p>My favourite version of us — no plans, no rush, just good energy and each other's company.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 5. cycling -->
+    <div class="mem-card">
+      <img class="mem-img" src="cycling.jpeg" alt="Cycling"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 cycling.jpg</div>
+      <div class="mem-content">
+        <div><h3>Let's Ride</h3>
+          <p>Life with you is the best kind of adventure — even the ordinary detours feel like something special.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 6. ashtami -->
+    <div class="mem-card">
+      <img class="mem-img" src="ashtami.jpeg" alt="Ashtami"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 ashtami.jpg</div>
+      <div class="mem-content">
+        <div><h3>Ashtami Glow</h3>
+          <p>You in traditional wear is a sight I'll never stop being grateful for. Radiant doesn't begin to cover it.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 7. 2022 pujo 1 -->
+    <div class="mem-card">
+      <img class="mem-img" src="2022 pujo 1.jpeg" alt="Pujo 2022 1"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 2022 pujo 1.jpg</div>
+      <div class="mem-content">
+        <div><h3>Pujo Together</h3>
+          <p>Dhak beats, fairy lights, and you — our first Pujo together, already the best one of my life.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 8. 2022 pujo -->
+    <div class="mem-card">
+      <img class="mem-img" src="2022 pujo.jpeg" alt="Pujo 2022"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 2022 pujo.jpg</div>
+      <div class="mem-content">
+        <div><h3>Pujo Magic</h3>
+          <p>The city lights up during Pujo — but none of it compares to how you light up every moment.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 9. pujo again -->
+    <div class="mem-card">
+      <img class="mem-img" src="pujo again.jpeg" alt="Pujo Again"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 pujo again.jpg</div>
+      <div class="mem-content">
+        <div><h3>Pujo, Again ✦</h3>
+          <p>Every year I get to celebrate Pujo with you feels like a gift I didn't know I deserved.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 10. saree -->
+    <div class="mem-card">
+      <img class="mem-img" src="saree.jpeg" alt="Saree"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 saree.jpg</div>
+      <div class="mem-content">
+        <div><h3>Saree Dreams</h3>
+          <p>There are moments that stop time — you in a saree is one of those moments, every single time.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 11. stylish -->
+    <div class="mem-card">
+      <img class="mem-img" src="stylish.jpeg" alt="Stylish"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 stylish.jpg</div>
+      <div class="mem-content">
+        <div><h3>Effortlessly Stylish</h3>
+          <p>You could wear anything and make it look like it was designed just for you. That's simply your magic.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 12. boi mela -->
+    <div class="mem-card">
+      <img class="mem-img" src="boi mela.jpeg" alt="Boi Mela"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 boi mela.jpg</div>
+      <div class="mem-content">
+        <div><h3>Boi Mela Days</h3>
+          <p>Books, crowds, adda, and you — the best kind of chaos. I'd wander every book fair with you forever.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 13. buffet -->
+    <div class="mem-card">
+      <img class="mem-img" src="buffet.jpeg" alt="Buffet"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 buffet.jpg</div>
+      <div class="mem-content">
+        <div><h3>Buffet Runs</h3>
+          <p>Food always tastes better with you sitting across from me. Even better when you steal half my plate.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 14. christmas -->
+    <div class="mem-card">
+      <img class="mem-img" src="christmas.jpeg" alt="Christmas"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 christmas.jpg</div>
+      <div class="mem-content">
+        <div><h3>Christmas Together</h3>
+          <p>Fairy lights, winter air, and you — the warmest Christmas I've ever had.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 15. church -->
+    <div class="mem-card">
+      <img class="mem-img" src="church.jpeg" alt="Church"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 church.jpg</div>
+      <div class="mem-content">
+        <div><h3>Sacred Moments</h3>
+          <p>In quiet, beautiful places with you beside me, everything feels more meaningful and more whole.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 16. eco day -->
+    <div class="mem-card">
+      <img class="mem-img" src="eco day.jpeg" alt="Eco Day"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 eco day.jpg</div>
+      <div class="mem-content">
+        <div><h3>Eco Day Out</h3>
+          <p>You care about the world as much as you care about people — one of the thousand things I love about you.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 17. kiss day -->
+    <div class="mem-card">
+      <img class="mem-img" src="kiss day.jpeg" alt="Kiss Day"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 kiss day.jpg</div>
+      <div class="mem-content">
+        <div><h3>Kiss Day 💋</h3>
+          <p>Some days don't need captions. Some moments are enough all on their own. This is one of them.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 18. park -->
+    <div class="mem-card">
+      <img class="mem-img" src="park.jpeg" alt="Park"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 park.jpg</div>
+      <div class="mem-content">
+        <div><h3>Park Evenings</h3>
+          <p>Slow walks, golden light, nowhere to be — these are the evenings I'll remember when I'm old and smiling.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 19. ram mandir -->
+    <div class="mem-card">
+      <img class="mem-img" src="ram mandir.jpeg" alt="Ram Mandir"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 ram mandir.jpg</div>
+      <div class="mem-content">
+        <div><h3>Ram Mandir</h3>
+          <p>Standing beside you in sacred spaces, I feel like every prayer I've ever made will come true.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 20. marry me -->
+    <div class="mem-card">
+      <img class="mem-img" src="marry me.jpeg" alt="Marry Me"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 marry me.jpg</div>
+      <div class="mem-content">
+        <div><h3>Marry Me 💍</h3>
+          <p>The most important question I will ever ask — and the most beautiful answer I will ever receive FROM YOU.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 21. victoria -->
+    <div class="mem-card">
+      <img class="mem-img" src="victoria.jpeg" alt="Victoria"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 victoria.jpg</div>
+      <div class="mem-content">
+        <div><h3>Victoria Days</h3>
+          <p>Grand places feel even grander when I have you to share every single part of them with.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+    <!-- 22. we fight -->
+    <div class="mem-card">
+      <img class="mem-img" src="we fight.jpeg" alt="We Fight"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="mem-img-placeholder" style="display:none">📷 we fight.jpg</div>
+      <div class="mem-content">
+        <div><h3>Even When We Fight</h3>
+          <p>We argue, we make up, and we love harder every time. That's us — messy, real, and absolutely worth it.</p></div>
+        <div class="mem-heart">♥</div>
+      </div>
+    </div>
+
+  </div><!-- /mem-track -->
+
+  <div class="mem-dots" id="memDots"></div>
+  <button class="nav-forward" onclick="goTo('game')">Play a Little Game ›</button>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — BLOW THE CANDLES (10 candles)
+═══════════════════════════════════════════ -->
+<section class="screen" id="game">
+  <h2 class="game-title">Blow the <em>Candles</em> ✦</h2>
+  <p class="game-subtitle">Tap each candle, or use the mic to blow them all out!</p>
+
+  <div class="cake-stage">
+    <div class="candles-row" id="candlesRow"><!-- JS fills this --></div>
+    <div class="cake-body">
+      <div class="cake-frosting"></div>
+      <div class="cake-tier">🌸 &nbsp; 💕 &nbsp; 🌸</div>
+      <div class="cake-tier">✨ &nbsp; 🎂 &nbsp; ✨</div>
+      <div class="cake-tier">💖 &nbsp; 🌷 &nbsp; 💖</div>
+    </div>
+  </div>
+
+  <p class="candles-left" id="candlesLeft">10 candles left</p>
+  <p class="blow-tip">Tap each flame to blow it out ✦</p>
+  <button class="blow-btn" id="blowAllBtn" onclick="startMicBlow()">🎤 Blow All with Mic</button>
+</section>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 — FINALE
+═══════════════════════════════════════════ -->
+<section class="screen" id="finale">
+  <p class="finale-tag">✦ Happy Birthday ✦</p>
+
+  <!-- ====== REPLACE NAME BELOW ====== -->
+  <h2 class="finale-heading">Always &amp; Forever,<br/><em>My Bucky</em></h2>
+
+  <!-- ====== REPLACE BIRTHDAY MESSAGE BELOW ====== -->
+  <p class="finale-msg">
+    Every single day with you is a gift I never take for granted.
+    Thank you for being exactly who you are — brilliant, beautiful,
+    and endlessly loved. Here's to you, always. 🌸
+  </p>
+
+  <!-- VIDEO placeholder — replace src with your video file -->
+  <div class="video-wrap" onclick="playVideo()" id="videoWrap">
+    <div class="play-icon">▶</div>
+    <p class="video-label">Tap to watch your special video</p>
+    
+      <video id="surpriseVideo" src="songvid.mp4"
+        style="position:absolute;inset:0;width:100%;height:100%;
+        object-fit:cover;border-radius:var(--radius);display:none;"
+        controls></video>
+    
+  </div>
+
+  <button class="replay-btn" onclick="replay()">↺ Replay from Beginning</button>
+</section>
+
+<!-- ====== REPLACE: add src="music.mp3" to enable music ====== -->
+<audio id="bgMusic" loop>
+  <source src="andriig-happy-birthday-471211.mp3" type="audio/mpeg" /> 
+</audio>
+
+<script>
+/* ─── NAVIGATION ─── */
+let currentScreen='landing', isMuted=true, isDayMode=false;
+const music=document.getElementById('bgMusic');
+
+function goTo(id){
+  const prev=document.getElementById(currentScreen);
+  const next=document.getElementById(id);
+  if(!next||currentScreen===id)return;
+  prev.classList.add('exit');
+  setTimeout(()=>prev.classList.remove('active','exit'),700);
+  setTimeout(()=>{
+    next.classList.add('active');
+    currentScreen=id;
+    onScreenEnter(id);
+  },350);
+  document.getElementById('topBar').classList.add('visible');
+}
+function onScreenEnter(id){
+  if(id==='memories')buildDots();
+  if(id==='game')buildCandles();
+  if(id==='finale'){setTimeout(launchConfetti,400);setTimeout(launchConfetti,1300);}
+}
+function replay(){
+  ['memories','game','finale'].forEach(id=>document.getElementById(id).classList.remove('active','exit'));
+  document.getElementById('topBar').classList.remove('visible');
+  setTimeout(()=>{document.getElementById('landing').classList.add('active');currentScreen='landing';},100);
+}
+
+/* ─── CONTROLS ─── */
+document.getElementById('muteBtn').onclick=function(){
+  isMuted=!isMuted;this.textContent=isMuted?'🔇':'🔊';
+  isMuted?music.pause():music.play().catch(()=>{});
+};
+document.getElementById('themeBtn').onclick=function(){
+  isDayMode=!isDayMode;document.body.classList.toggle('day-mode',isDayMode);
+  this.textContent=isDayMode?'☀️':'🌙';
+};
+
+/* ─── DAY COUNTERS ─── */
+function daysBetween(d1,d2){return Math.floor((d2-d1)/86400000);}
+function updateCounters(){
+  const today=new Date();
+  today.setHours(0,0,0,0);
+
+  // Bucky's Age: days since 27 Apr 2003
+  const bday=new Date(2003,3,27);
+  document.getElementById('cntAge').textContent=daysBetween(bday,today).toLocaleString();
+
+  // Days Together: since 25 Oct 2022
+  const togStart=new Date(2022,9,25);
+  document.getElementById('cntTogether').textContent=daysBetween(togStart,today).toLocaleString();
+
+  // Days Still to Be Together: countdown to 25 Oct 2076
+  const endDate=new Date(2076,9,25);
+  const left=daysBetween(today,endDate);
+  document.getElementById('cntLeft').textContent=left>0?left.toLocaleString():'∞';
+}
+updateCounters();
+setInterval(updateCounters,60000);
+
+/* ─── PARTICLES ─── */
+(function(){
+  const canvas=document.getElementById('particleCanvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles;
+  const SYMS=['♥','✦','✿','❋','✾'];
+  const COLS=['#e8608a','#b57bee','#f4a0bc','#f0c97a'];
+  function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;}
+  function mp(){
+    return{x:Math.random()*(W||400),y:Math.random()*(H||800)+(H||800),
+      size:8+Math.random()*12,speed:.3+Math.random()*.5,drift:(Math.random()-.5)*.4,
+      opacity:.1+Math.random()*.25,sym:SYMS[Math.random()*SYMS.length|0],
+      color:COLS[Math.random()*COLS.length|0],rotate:Math.random()*360,rotSpeed:(Math.random()-.5)*.8};
+  }
+  function init(){resize();particles=Array.from({length:30},mp);particles.forEach(p=>p.y=Math.random()*H);}
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.y-=p.speed;p.x+=p.drift;p.rotate+=p.rotSpeed;
+      if(p.y<-40){Object.assign(p,mp());p.y=H+20;}
+      ctx.save();ctx.globalAlpha=p.opacity;ctx.font=`${p.size}px serif`;
+      ctx.fillStyle=p.color;ctx.translate(p.x,p.y);ctx.rotate(p.rotate*Math.PI/180);
+      ctx.fillText(p.sym,0,0);ctx.restore();
+    });
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize',resize);
+  init();frame();
+})();
+
+/* ─── MEMORY DOTS ─── */
+function buildDots(){
+  const track=document.getElementById('memTrack');
+  const dotsEl=document.getElementById('memDots');
+  const cards=track.querySelectorAll('.mem-card');
+  dotsEl.innerHTML='';
+  cards.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='mem-dot'+(i===0?' active':'');
+    dotsEl.appendChild(d);
+  });
+  track.addEventListener('scroll',()=>{
+    const idx=Math.round(track.scrollLeft/303);
+    dotsEl.querySelectorAll('.mem-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  },{passive:true});
+}
+
+/* ─── CANDLE GAME — 10 candles ─── */
+const TOTAL_CANDLES=10;
+let blownCount=0;
+function buildCandles(){
+  blownCount=0;
+  const row=document.getElementById('candlesRow');
+  row.innerHTML='';
+  updateCandlesLeft();
+  for(let i=0;i<TOTAL_CANDLES;i++){
+    const c=document.createElement('div');
+    c.className='candle';
+    c.innerHTML='<div class="flame"><div class="flame-inner"></div></div><div class="smoke"></div><div class="candle-body"></div>';
+    c.addEventListener('click',()=>blowCandle(c));
+    c.addEventListener('touchstart',e=>{e.preventDefault();blowCandle(c);},{passive:false});
+    row.appendChild(c);
+  }
+}
+function blowCandle(el){
+  if(el.classList.contains('blown'))return;
+  el.classList.add('blown');blownCount++;updateCandlesLeft();
+  if(blownCount>=TOTAL_CANDLES)setTimeout(()=>goTo('finale'),900);
+}
+function updateCandlesLeft(){
+  const l=TOTAL_CANDLES-blownCount;
+  document.getElementById('candlesLeft').textContent=
+    l===0?'🎉 All blown! Surprise incoming…':`${l} candle${l>1?'s':''} left`;
+}
+function startMicBlow(){
+  if(!navigator.mediaDevices){autoBlow();return;}
+  const btn=document.getElementById('blowAllBtn');
+  btn.textContent='🎤 Listening…';
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const src=ctx.createMediaStreamSource(stream);
+    const an=ctx.createAnalyser();an.fftSize=256;src.connect(an);
+    const data=new Uint8Array(an.frequencyBinCount);let frames=0;
+    function check(){
+      an.getByteTimeDomainData(data);
+      let sum=0;for(let i=0;i<data.length;i++)sum+=Math.abs(data[i]-128);
+      if(sum/data.length>18){
+        autoBlow();stream.getTracks().forEach(t=>t.stop());ctx.close();
+        btn.textContent='🎤 Blow All with Mic';return;
+      }
+      if(++frames<200)requestAnimationFrame(check);
+      else{stream.getTracks().forEach(t=>t.stop());ctx.close();btn.textContent='🎤 Blow All with Mic';}
+    }
+    check();
+  }).catch(()=>{autoBlow();document.getElementById('blowAllBtn').textContent='🎤 Blow All with Mic';});
+}
+function autoBlow(){
+  document.querySelectorAll('#candlesRow .candle').forEach((c,i)=>setTimeout(()=>blowCandle(c),i*120));
+}
+
+/* ─── VIDEO ─── */
+function playVideo(){
+  const vid=document.getElementById('surpriseVideo');
+  if(vid){vid.style.display='block';vid.play();}
+  else{const icon=document.querySelector('.play-icon');icon.style.transform='scale(1.3)';setTimeout(()=>icon.style.transform='',200);}
+}
+
+/* ─── CONFETTI ─── */
+function launchConfetti(){
+  const canvas=document.getElementById('confettiCanvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=innerWidth;canvas.height=innerHeight;
+  const COLS=['#e8608a','#b57bee','#f4a0bc','#f0c97a','#ffffff','#ff6b9d'];
+  const pieces=Array.from({length:130},()=>({
+    x:Math.random()*canvas.width,y:-20-Math.random()*100,
+    w:6+Math.random()*8,h:8+Math.random()*6,
+    r:Math.random()*Math.PI*2,rSpeed:(Math.random()-.5)*.15,
+    vy:2+Math.random()*3,vx:(Math.random()-.5)*2,
+    color:COLS[Math.random()*COLS.length|0]
+  }));
+  let f=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;
+    pieces.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx;p.r+=p.rSpeed;p.vy+=.04;
+      if(p.y<canvas.height+20)alive=true;
+      ctx.save();ctx.globalAlpha=Math.min(1,(canvas.height-p.y)/120);
+      ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    if(++f<230||alive)requestAnimationFrame(draw);
+    else ctx.clearRect(0,0,canvas.width,canvas.height);
+  }
+  draw();
+}
+</script>
+</body>
+</html>
